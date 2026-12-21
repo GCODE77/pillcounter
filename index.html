@@ -452,6 +452,28 @@
   #pick .actions{position:static!important;background:none!important;padding:0!important;margin-top:6px}
   #pick .actions button{flex:1}
   canvas.view{will-change:transform}
+
+  /* v5.13 — 직관성: 빈 화면 안내, 큰 주 버튼, 결과 다음 행동 */
+  .app{padding-left:10px;padding-right:10px}
+  #pgCount .guide small{white-space:normal;overflow:visible;text-overflow:clip}
+  #pgCount .actions button{min-height:56px;font-size:16px;border-radius:16px}
+  #pgCount .actions .cta{flex:1.7;font-size:18px}
+  button:focus-visible,input.text:focus-visible,summary:focus-visible{outline:3px solid rgba(255,210,90,.75);outline-offset:2px}
+  button:active{transform:scale(.96)}
+  nav.tabs button:active{transform:scale(.94)}
+  .stage-empty{display:none;position:absolute;inset:0;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:24px;color:#e9e6de;
+    background:radial-gradient(420px 300px at 50% 38%,rgba(255,210,90,.10),transparent 70%),linear-gradient(180deg,#0d1730,#05070d)}
+  .stage:has(#video.hidden):has(#view.hidden) .stage-empty{display:flex}
+  .stage-empty .ic{width:52px;height:52px;color:var(--gold);stroke-width:1.3}
+  .stage-empty b{font-size:20px;line-height:1.35}
+  .stage-empty small{color:var(--muted);font-size:14px;line-height:1.6;max-width:300px}
+  .stage-empty .tips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+  .stage-empty .tips span{border:1px solid var(--hair2);border-radius:999px;padding:5px 10px;font-size:12.5px;color:#d9d5cb;background:rgba(255,255,255,.04)}
+  #pgCount .count-badge{font-size:44px;padding:8px 14px 9px}
+  #pgCount .count-badge .lbl{font-size:11px;letter-spacing:.18em}
+  .busy{flex-direction:column;gap:12px}
+  .busy .spin{width:30px;height:30px;border-width:3px}
+  .toast.err{background:rgba(60,16,24,.96);color:#fecdd3;border-color:rgba(244,63,94,.55)}
 </style>
 </head>
 <body data-pg="pgCount">
@@ -468,7 +490,7 @@
   <header><div class="brand"><img src="icons/icon-192.png" alt=""><div class="wordmark"><h1>필카운터</h1><span>PILL COUNTER</span></div></div><div class="hd-act">
     <button class="hd-btn hidden" id="installBtn" aria-label="앱 설치"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19h14"/></svg><span>앱 설치</span></button>
     <button class="hd-btn icon hidden" id="fsBtn" aria-label="전체화면"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path id="fsIc" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-    <small class="ver">v5.12</small></div></header>
+    <small class="ver">v5.13</small></div></header>
 
   <!-- ===== 계수 화면 ===== -->
   <section class="page" id="pgCount">
@@ -487,12 +509,18 @@
     <canvas id="view" class="view hidden"></canvas>
     <canvas id="ovl" class="ovl hidden"></canvas>
     <div class="focus-ring" id="focusRing"></div>
+    <div class="stage-empty" id="stageEmpty" aria-hidden="true">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.3-2h5.2l1.3 2h1.6A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.5"/></svg>
+      <b>약을 펼쳐 놓고<br>아래 촬영을 누르세요</b>
+      <small>찍으면 같은 약을 자동으로 셉니다.<br>이미 찍은 사진은 사진 불러오기로 가져오세요.</small>
+      <div class="tips"><span>어두운 바닥</span><span>겹치지 않게 펼치기</span><span>화면 가득 채우기</span></div>
+    </div>
     <button class="flash-btn lens-btn hidden" id="lensBtn" aria-label="카메라 렌즈 바꾸기"><span>1×</span></button>
     <button class="flash-btn hidden" id="flashBtn" aria-label="플래시" aria-pressed="false">
       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></svg><span>플래시</span>
     </button>
     <button class="flash-btn hidden" id="zoomBtn" aria-label="확대 해제"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg><span>1×</span></button>
-    <div class="busy" id="busy"><span class="spin"></span>세는 중</div>
+    <div class="busy" id="busy" role="status" aria-live="polite"><span class="spin"></span>약 세는 중…</div>
     <div class="edit-tools" id="editTools">
       <button id="undoBtn" aria-label="되돌리기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>되돌리기</span></button>
       <button id="resetBtn" aria-label="처음 결과로"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg><span>처음으로</span></button>
@@ -746,13 +774,13 @@ function setStep(n){
 }
 const ICON={"cam": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.3-2h5.2l1.3 2h1.6A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z\"/><circle cx=\"12\" cy=\"12.5\" r=\"3.5\"/></svg>", "list": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 6h11M9 12h11M9 18h11\"/><circle cx=\"4.5\" cy=\"6\" r=\"1\"/><circle cx=\"4.5\" cy=\"12\" r=\"1\"/><circle cx=\"4.5\" cy=\"18\" r=\"1\"/></svg>", "box": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z\"/><path d=\"M3.5 7.5 12 12l8.5-4.5M12 12v9\"/></svg>", "help": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5v.4\"/><circle cx=\"12\" cy=\"17\" r=\".6\"/></svg>", "bolt": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M13 3 5 13.5h6L10 21l8-10.5h-6z\"/></svg>", "img": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"4.5\" width=\"17\" height=\"15\" rx=\"2.5\"/><circle cx=\"9\" cy=\"10\" r=\"1.6\"/><path d=\"m4 17 5-4.5 4 3.5 3-2.5 4 3.5\"/></svg>", "redo": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 12a8 8 0 1 0 2.4-5.7\"/><path d=\"M4 4v4.5h4.5\"/></svg>", "target": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><circle cx=\"12\" cy=\"12\" r=\"3.5\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3\"/></svg>", "check": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m5 12.5 4.5 4.5L19 7.5\"/></svg>", "bar": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 6v12M7 6v12M10.5 6v12M13 6v12M16.5 6v12M20 6v12\"/></svg>", "down": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14\"/></svg>", "plus": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg>", "pkg": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z\"/><path d=\"M8 5.2l8.5 4.6\"/></svg>", "trash": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5\"/></svg>", "close": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6 6 18\"/></svg>"};
 ICON.search='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>';
-function btn(label,cls,fn,icon){const b=document.createElement('button');b.className=cls;b.innerHTML=(icon?ICON[icon]:'')+'<span>'+label+'</span>';b.onclick=fn;actions.appendChild(b);return b}
+function btn(label,cls,fn,icon){const b=document.createElement('button');b.className=cls;b.innerHTML=(icon?ICON[icon]:'')+'<span>'+label+'</span>';b.onclick=e=>{if(navigator.vibrate)navigator.vibrate(10);fn(e)};actions.appendChild(b);return b}
 
 /* ---------- 계수 엔진 (백그라운드 작업) ----------
    무거운 계산은 engine.js(Web Worker)에서 돌려 화면이 멈추지 않게 함 */
 let engine, reqId=0; const pending=new Map();
 function startEngine(){
-  engine=new Worker('engine.js?v=5.12');
+  engine=new Worker('engine.js?v=5.13');
   engine.onmessage=e=>{const cb=pending.get(e.data.id); pending.delete(e.data.id); if(cb) cb(e.data)};
   engine.onerror=()=>{ pending.forEach(cb=>cb({none:true,error:'worker'})); pending.clear(); };
 }
@@ -814,7 +842,7 @@ async function stepCapture(){
     if(liveOn) startLive(); else showPlainCamera();
   }catch(e){
     if(my!==capSeq) return;
-    guide.innerHTML='사진을 찍거나 불러오세요<small>이 브라우저에서는 실시간 카메라를 쓸 수 없어 사진 촬영 방식으로 진행합니다</small>';
+    guide.innerHTML='약을 펼쳐 놓고 <b>촬영해서 세기</b>를 누르세요<small>이 브라우저에서는 실시간 카메라를 쓸 수 없어 사진 촬영 방식으로 진행합니다</small>';
   }
 }
 /* ---------- 플래시(토치) ----------
@@ -954,9 +982,9 @@ $('flashBtn').onclick=async e=>{
 
 function captureButtons(camOk){
   actions.innerHTML='';
-  if(camOk){ const t=btn(liveOn?'실시간 ON':'실시간 OFF','ghost toggle'+(liveOn?' on':''),toggleLive,'bolt'); t.setAttribute('aria-pressed',liveOn); }
-  btn('불러오기','ghost',()=>{picking=true;$('file').click()},'img');
-  btn('촬영','primary cta',()=>{ if(!camOk){picking=true;return $('fileCam').click();} if(live) confirmLive(); else capture(); },'cam');
+  if(camOk){ const t=btn(liveOn?'실시간 켜짐':'실시간 꺼짐','ghost toggle'+(liveOn?' on':''),toggleLive,'bolt'); t.setAttribute('aria-pressed',liveOn); }
+  btn('사진 불러오기','ghost',()=>{picking=true;$('file').click()},'img');
+  btn('촬영해서 세기','primary cta',()=>{ if(!camOk){picking=true;return $('fileCam').click();} if(live) confirmLive(); else capture(); },'cam');
 }
 function toggleLive(){
   liveOn=!liveOn; localStorage.setItem('pc.live',liveOn?'1':'0');
@@ -965,7 +993,7 @@ function toggleLive(){
 }
 function showPlainCamera(){
   view.classList.add('hidden'); video.classList.remove('hidden'); badge.style.display='none';
-  guide.innerHTML='약을 펼쳐 놓고 촬영하세요<small>화면을 터치하면 초점을 맞춥니다 · 찍으면 자동으로 셉니다</small>';
+  guide.innerHTML='약을 펼쳐 놓고 <b>촬영해서 세기</b>를 누르세요<small>화면을 터치하면 초점 · 찍으면 자동으로 셉니다</small>';
 }
 function stopCam(){ stopLive(); if(stream){stream.getTracks().forEach(t=>t.stop());stream=null} video.classList.add('hidden'); $('flashBtn').classList.add('hidden'); $('lensBtn').classList.add('hidden') }
 
@@ -979,7 +1007,7 @@ function startLive(){
   live={busy:false,auto:true,seed:null,raf:0,last:null};
   video.classList.remove('hidden'); view.classList.add('hidden'); ovl.classList.remove('hidden');
   octx.clearRect(0,0,ovl.width,ovl.height);
-  guide.innerHTML='비추기만 하면 자동으로 셉니다<small>터치 초점 · 숫자가 멈추면 <b>촬영</b> · 길게 누르면 그 약만</small>';
+  guide.innerHTML='비추기만 하면 자동으로 셉니다<small>숫자가 멈추면 <b>촬영해서 세기</b> · 터치하면 초점 · 길게 누르면 그 약만</small>';
   badge.style.display='block'; badge.innerHTML='<span class="wait">약이 보이지 않습니다 · 약을 비춰 주세요</span>';
   liveLoop();
 }
@@ -1021,7 +1049,7 @@ function drawOverlay(d){
     drawMarker(octx,x,y,r,TYPE_COLOR[p.type],r>9*dpr?n:null,dpr);
   });
   if(live&&!live.auto&&live.seed){octx.lineWidth=1.5*dpr;octx.setLineDash([4*dpr,4*dpr]);octx.strokeStyle='#ffe9a8';octx.beginPath();octx.arc(live.seed.x*s,live.seed.y*s,r*1.9,0,7);octx.stroke();octx.setLineDash([])}
-  badge.innerHTML=`<div class="lbl">${live&&live.auto?'LIVE · 자동 인식':'LIVE · 고른 약'}</div>${n}<span>개</span>`;
+  badge.innerHTML=`<div class="lbl">${live&&live.auto?'실시간 · 자동 인식':'실시간 · 고른 약'}</div>${n}<span>개</span>`;
 }
 function stopLive(){
   if(live){cancelAnimationFrame(live.raf);live=null}
@@ -1059,8 +1087,8 @@ function loadSource(src,w,h,normSeed){
   view.width=W; view.height=H; ctx.drawImage(src,0,0,W,H);
   photo=ctx.getImageData(0,0,W,H);
   stopCam(); view.classList.remove('hidden');
-  setStep(2); badge.style.display='none'; actions.innerHTML=''; btn('다시 촬영','ghost',stepCapture,'redo');
-  guide.innerHTML='자동으로 세는 중…<small>잠시만 기다려 주세요</small>';
+  setStep(2); badge.style.display='none'; actions.innerHTML=''; btn('다시 세기','ghost',stepCapture,'redo');
+  guide.innerHTML='약 세는 중…<small>잠시만 기다려 주세요. 끝나면 개수가 크게 나옵니다</small>';
   manual=[]; result=null; delete badge.dataset.final;
   if(normSeed){ seed={x:Math.round(normSeed.x*W),y:Math.round(normSeed.y*H)}; run(false); }
   else { seed=null; run(true); }
@@ -1071,14 +1099,14 @@ function stepPick(){
   closeSheet();
   setStep(2); result=null; ctx.putImageData(photo,0,0); badge.style.display='none'; $('tune').style.display='none';
   guide.innerHTML='셀 물체 <b>하나</b>의 테두리를 그리세요<small>손가락으로 한 바퀴 둘러 그리면 테두리에 딱 맞춰 같은 것을 찾습니다 · 터치만 해도 됩니다</small>';
-  actions.innerHTML=''; btn('다시 촬영','ghost',stepCapture,'redo');
+  actions.innerHTML=''; btn('다시 세기','ghost',stepCapture,'redo');
 }
 
 function stepResult(){
   setStep(3); $('tune').style.display='block'; renderEditTools();
-  guide.innerHTML='계수를 마쳤습니다<small>터치로 추가·삭제 · 두 손가락으로 확대</small>';
+  guide.innerHTML='다 셌습니다. 개수를 확인하세요<small>맞으면 <b>기록 저장</b> · 틀리면 약을 터치해 고치거나 <b>다시 세기</b></small>';
   actions.innerHTML='';
-  btn('다시 촬영','ghost',stepCapture,'redo');
+  btn('다시 세기','ghost',stepCapture,'redo');
   btn('직접 선택','ghost',stepPick,'target');
   if(invPending) btn('낱알로 반영','primary cta',applyCountToInv,'pkg');
   else btn('기록 저장','primary cta',openSheet,'check');
@@ -1305,7 +1333,7 @@ function draw(){
   renderStat();
   result.total=n; result.whole=n;
   const prevShown=badge.dataset.n!==undefined&&badge.dataset.final==='1'?+badge.dataset.n:null;
-  badge.innerHTML=`<div class="lbl">TOTAL · 총 개수</div><b class="num">${prevShown===null?0:n}</b><span>개</span>`+(skipped?`<div class="sub">반알·조각 ${skipped}개 제외</div>`:'');
+  badge.innerHTML=`<div class="lbl">총 개수</div><b class="num">${prevShown===null?0:n}</b><span>개</span>`+(skipped?`<div class="sub">반알·조각 ${skipped}개 제외</div>`:'');
   badge.dataset.n=n; badge.dataset.final='1';
   if(prevShown===null) countUp(badge.querySelector('.num'),n);   // 처음 결과가 나올 때만 숫자가 올라가는 연출
   badge.style.display='block';
@@ -1367,7 +1395,7 @@ function saveRecord(){
   renderHistory();
   stepCapture();
 }
-function toast(msg){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2200)}
+function toast(msg){const t=$('toast');t.textContent=msg;t.className='toast'+(/못|없습니다|실패|오류|다시 확인|열 수 없|지원하지/.test(msg)?' err':'');t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2200)}
 const fmt=iso=>{const d=new Date(iso),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}. ${z(d.getMonth()+1)}. ${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`};
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function renderHistory(){
@@ -1434,7 +1462,7 @@ document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{
 
 /* ---------- 업데이트 확인 ----------
    GitHub에 올라간 version.json의 버전이 지금 앱보다 높으면 알림 → 누르면 새 파일을 내려받고 다시 시작 */
-const APP_VERSION='5.12';
+const APP_VERSION='5.13';
 const verNum=v=>String(v).split('.').map(n=>parseInt(n)||0).reduce((a,n)=>a*1000+n,0);
 let latest=null;
 async function checkUpdate(){

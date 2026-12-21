@@ -1,5 +1,5 @@
 {
-  "version": "5.12",
-  "notes": "약품명 검색: 한 글자만 쳐도 긴 목록이 바로 뜸",
+  "version": "5.13",
+  "notes": "첫 화면 안내와 큰 촬영 버튼, 결과 다음 행동을 더 직관적으로",
   "files": ["index.html", "engine.js", "manifest.webmanifest", "sw.js", "icons/icon-192.png", "icons/icon-512.png"]
 }
