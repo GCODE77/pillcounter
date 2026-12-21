@@ -1,5 +1,5 @@
 {
-  "version": "5.13",
-  "notes": "첫 화면 안내와 큰 촬영 버튼, 결과 다음 행동을 더 직관적으로",
+  "version": "5.14",
+  "notes": "알림을 아래쪽 배너로 바꿨어요",
   "files": ["index.html", "engine.js", "manifest.webmanifest", "sw.js", "icons/icon-192.png", "icons/icon-512.png"]
 }
